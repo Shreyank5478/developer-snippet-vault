@@ -4,6 +4,10 @@ Developer Snippet Vault is a small Flask service for saving code snippets and
 commands. It exposes a REST API, a browser UI, and a command-line client. Each
 user gets an API key and can only access their own snippets.
 
+[Live web app](https://developer-snippet-vault.onrender.com/app) · [API health check](https://developer-snippet-vault.onrender.com/)
+
+The hosted service may need a short warm-up after inactivity.
+
 ## What It Includes
 
 - REST API for creating, listing, and deleting snippets
