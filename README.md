@@ -1,12 +1,16 @@
 # Developer Snippet Vault
 
-Developer Snippet Vault is a small Flask service for saving code snippets and
-commands. It exposes a REST API, a browser UI, and a command-line client. Each
-user gets an API key and can only access their own snippets.
+Save a command in your browser and retrieve it later from the terminal. Both clients use the same Flask REST API. Each account has its own snippets and a rotatable API key.
 
-[Live web app](https://developer-snippet-vault.onrender.com/app) · [API health check](https://developer-snippet-vault.onrender.com/)
+[Open the web app](https://developer-snippet-vault.onrender.com/app) · [Check the API](https://developer-snippet-vault.onrender.com/) · [Read the tests](tests/)
 
-The hosted service may need a short warm-up after inactivity.
+The hosted app can take a minute to wake up. Try it with a sample command like `git status`. Save the API key when it appears and keep it private.
+
+![Developer Snippet Vault web interface](https://raw.githubusercontent.com/Shreyank5478/portfolio/main/public/previews/snippetvault.webp)
+
+## How I checked that snippets stay private
+
+I created two users in an [automated test](tests/test_app.py#L137-L155). The first saves a snippet. The second sees an empty list and gets a 404 when trying to delete the first user’s snippet. The [API tests](tests/test_app.py) also cover key rotation, persistence and whitespace in code. The [CLI tests](tests/test_cli.py) cover configuration, piped input, filtering and deletion.
 
 ## What It Includes
 
