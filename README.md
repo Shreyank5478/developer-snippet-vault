@@ -1,5 +1,7 @@
 # Developer Snippet Vault
 
+`Python` `Flask` `PostgreSQL` `SQLite` `Alembic` `pytest` `Docker`
+
 Save a command in your browser and retrieve it later from the terminal. Both clients use the same Flask REST API. Each account has its own snippets and a rotatable API key.
 
 [Open the web app](https://developer-snippet-vault.onrender.com/app) · [Check the API](https://developer-snippet-vault.onrender.com/) · [Read the tests](tests/)
@@ -8,11 +10,11 @@ The hosted app can take a minute to wake up. Try it with a sample command like `
 
 ![Developer Snippet Vault web interface](https://raw.githubusercontent.com/Shreyank5478/portfolio/main/public/previews/snippetvault.webp)
 
-## How I checked that snippets stay private
+## What the 22 API and CLI tests cover
 
-I created two users in an [automated test](tests/test_app.py#L137-L155). The first saves a snippet. The second sees an empty list and gets a 404 when trying to delete the first user’s snippet. The [API tests](tests/test_app.py) also cover key rotation, persistence and whitespace in code. The [CLI tests](tests/test_cli.py) cover configuration, piped input, filtering and deletion.
+One example uses two accounts in an [automated test](tests/test_app.py#L137-L155). The first saves a snippet. The second sees an empty list and gets a 404 when trying to delete the first user’s snippet. The [API tests](tests/test_app.py) also cover key rotation, persistence and whitespace in code. The [CLI tests](tests/test_cli.py) cover configuration, piped input, filtering and deletion.
 
-## What It Includes
+## Features
 
 - REST API for creating, listing, and deleting snippets
 - API-key authentication with per-user ownership
@@ -23,7 +25,7 @@ I created two users in an [automated test](tests/test_app.py#L137-L155). The fir
 - `snip` CLI for terminal use
 - Docker and Gunicorn deployment
 
-## Why It Changed
+## Why I changed the storage and authentication
 
 The first version kept snippets in memory, which meant a restart erased
 everything. That was replaced with SQLite, then moved to PostgreSQL for the
@@ -38,7 +40,7 @@ shown only when the account is created or the key is rotated.
 The web UI and CLI were added so the service can be used without writing curl
 commands for every operation.
 
-## Running Locally
+## Running locally
 
 Create an environment and install the dependencies:
 
