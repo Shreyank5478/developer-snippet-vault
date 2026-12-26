@@ -8,7 +8,7 @@ Save a command in your browser and retrieve it later from the terminal. Both cli
 
 The hosted app can take a minute to wake up. Try it with a sample command like `git status`. Save the API key when it appears and keep it private.
 
-![Developer Snippet Vault web interface](https://raw.githubusercontent.com/Shreyank5478/portfolio/main/public/previews/snippetvault.webp)
+![Saving a Git command and editing it without creating a duplicate](docs/edit-snippet.gif)
 
 ## What the 25 automated tests cover
 
