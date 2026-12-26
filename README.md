@@ -10,7 +10,11 @@ The hosted app can take a minute to wake up. Try it with a sample command like `
 
 ![Saving a Git command and editing it without creating a duplicate](docs/edit-snippet.gif)
 
-## What the 25 automated tests cover
+## [Playwright browser automation](qa/)
+
+Six Chromium tests exercise account switching, editing, deletion, sign-out and mobile rendering against the real Flask app. [Test scenarios and setup](qa/) · [Browser checks](qa/browser_checks.py)
+
+## What the 25 API and CLI tests cover
 
 - [Account isolation](tests/test_app.py#L137-L160) — a second account sees an empty list and receives a 404 when it tries to delete the first account’s snippet. The test checks that the owner's code is still there.
 - [Editing](tests/test_app.py#L250-L275) — repeating a PUT preserves the ID and indentation. Invalid or unauthorized changes leave the original record intact.
