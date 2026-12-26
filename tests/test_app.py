@@ -153,6 +153,12 @@ def test_users_cannot_access_each_others_snippets(client, monkeypatch, tmp_path)
     assert response.get_json()["data"]["count"] == 0
     assert delete_response.status_code == 404
 
+    # A failed delete must leave the original owner’s data intact.
+    owner_response = client.get("/snippets")
+    assert owner_response.status_code == 200
+    saved = owner_response.get_json()["data"]["snippets"]
+    assert any(item["id"] == snippet_id and item["code"] == payload["code"] for item in saved)
+
 
 def test_rotating_api_key_invalidates_the_old_key(client):
     old_key = client.environ_base["HTTP_AUTHORIZATION"].removeprefix("Bearer ")
@@ -233,3 +239,36 @@ def test_delete_missing_snippet_returns_404(client):
 
     assert response.status_code == 404
     assert data["message"] == "Snippet not found."
+
+
+@pytest.fixture(autouse=True)
+def isolate_database(monkeypatch, tmp_path):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "snippets.db"))
+
+
+def test_update_and_repeat(client):
+    old = {"title": "Old", "category": "one", "code": "x"}
+    sid = client.post("/snippets", json=old).get_json()["data"]["id"]
+    new = {"title": " New ", "category": " two ", "code": "  x = 1\n"}
+    expected = {**new, "id": sid, "title": "New", "category": "two"}
+    for _ in range(2):
+        response = client.put(f"/snippets/{sid}", json=new)
+        assert response.status_code == 200
+        assert response.get_json()["data"] == expected
+    assert client.get("/snippets").get_json()["data"]["snippets"] == [expected]
+
+
+def test_failed_updates_preserve_original(client):
+    old = {"title": "Original", "category": "one", "code": "x"}
+    saved = client.post("/snippets", json=old).get_json()["data"]
+    path = f"/snippets/{saved['id']}"
+    new = {**old, "code": "y"}
+    assert client.put(path, json={"title": "missing fields"}).status_code == 400
+    assert client.put(path, json={**old, "code": " "}).status_code == 400
+    assert client.put("/snippets/9999", json=new).status_code == 404
+    assert client.put(path, json=new, headers={"Authorization": ""}).status_code == 401
+    other = client.post("/users", json={"name": "Other"}).get_json()["data"]
+    headers = {"Authorization": "Bearer " + other["api_key"]}
+    assert client.put(path, json=new, headers=headers).status_code == 404
+    assert client.get("/snippets").get_json()["data"]["snippets"] == [saved]

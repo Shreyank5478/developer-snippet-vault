@@ -101,6 +101,20 @@ def add(title: str, category: str):
 	click.echo(f"Created snippet {snippet.get('id')}: {snippet.get('title')}")
 
 
+@cli.command()
+@click.argument("snippet_id", type=click.IntRange(min=1))
+@click.argument("title")
+@click.option("-c", "category", required=True, help="Replacement category.")
+def update(snippet_id: int, title: str, category: str):
+	"""Replace a snippet with the supplied title, category and code from stdin."""
+	code = sys.stdin.read() if not sys.stdin.isatty() else click.prompt("Code")
+	result = _request(
+		"PUT", f"/snippets/{snippet_id}",
+		json={"title": title, "category": category, "code": code},
+	)
+	click.echo(f"Updated snippet {snippet_id}: {result['data']['title']}")
+
+
 @cli.command(name="list")
 @click.option("-c", "category", help="Only show this category.")
 def list_snippets(category: str | None):

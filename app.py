@@ -281,6 +281,31 @@ def create_app(testing: bool = False) -> Flask:
 		data = {"snippets": snippets, "count": len(snippets)}
 		return api_response(data, "Snippets retrieved.")
 
+	@app.put("/snippets/<int:snippet_id>")
+	@require_api_key
+	def replace_snippet(snippet_id: int):
+		payload, error = _get_json_body()
+		if error:
+			return error
+		valid, errors = _validate_snippet_payload(payload)
+		if not valid:
+			return api_error("Validation failed.", 400, errors)
+
+		fields = {
+			"title": _clean_text(payload["title"]),
+			"category": _clean_text(payload["category"]),
+			"code": payload["code"],
+		}
+		with _get_engine().begin() as connection:
+			result = connection.execute(
+				snippets_table.update()
+				.where(snippets_table.c.id == snippet_id, snippets_table.c.user_id == g.user_id)
+				.values(**fields)
+			)
+			if result.rowcount == 0:
+				return api_error("Snippet not found.", 404)
+		return api_response({"id": snippet_id, **fields}, "Snippet updated.")
+
 	@app.delete("/snippets/<int:snippet_id>")
 	@require_api_key
 	def delete_snippet(snippet_id: int):

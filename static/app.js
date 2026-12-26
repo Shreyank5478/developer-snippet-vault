@@ -54,7 +54,7 @@ async function loadSnippets() {
 function renderSnippet(snippet) {
   const card = document.createElement("article");
   card.className = "snippet-card";
-  card.innerHTML = `<header><h3></h3><span class="category"></span></header><pre><code></code></pre><div class="card-actions"><button class="button secondary copy-code" type="button">Copy code</button><button class="button delete-snippet" type="button">Delete</button></div>`;
+  card.innerHTML = `<header><h3></h3><span class="category"></span></header><pre><code></code></pre><div class="card-actions"><button class="button secondary copy-code" type="button">Copy code</button><button class="button secondary edit" type="button">Edit</button><button class="button delete-snippet" type="button">Delete</button></div>`;
   card.querySelector("h3").textContent = snippet.title;
   card.querySelector(".category").textContent = snippet.category;
   card.querySelector("code").textContent = snippet.code;
@@ -66,18 +66,50 @@ function renderSnippet(snippet) {
       showMessage(errorMessage, "Could not copy code. Copy it manually instead.");
     }
   });
+  card.querySelector(".edit").addEventListener("click", () => {
+    if (save.disabled) return;
+    if (["title", "category", "code"].some(k => editor.elements[k].value)
+        && !window.confirm("Discard the current draft?")) return;
+    clearMessages();
+    editingId = snippet.id;
+    for (const key of ["title", "category", "code"]) editor.elements[key].value = snippet[key];
+    editor.querySelector("h2").textContent = "Edit snippet";
+    save.textContent = "Save changes";
+    cancel.classList.remove("hidden");
+    editor.elements.title.focus();
+  });
   card.querySelector(".delete-snippet").addEventListener("click", async () => {
     if (!window.confirm(`Delete "${snippet.title}"?`)) return;
     clearMessages();
     try {
       await apiRequest(`/snippets/${snippet.id}`, { method: "DELETE" });
+      if (editingId === snippet.id) resetEditor();
       await loadSnippets();
     } catch (error) { showMessage(errorMessage, error.message); }
   });
   snippetList.append(card);
 }
 
+const editor = document.querySelector("#snippet-form");
+const cancel = document.querySelector("#cancel-edit");
+const save = editor.querySelector('[type="submit"]');
+let editingId = null;
+
+function resetEditor() {
+  editingId = null;
+  editor.reset();
+  editor.querySelector("h2").textContent = "Add a snippet";
+  save.textContent = "Save snippet";
+  cancel.classList.add("hidden");
+}
+
+cancel.addEventListener("click", resetEditor);
+
 function signOut() {
+  resetEditor();
+  document.querySelector("#api-key").value = "";
+  document.querySelector("#new-key-value").textContent = "";
+  document.querySelector("#new-key").classList.add("hidden");
   localStorage.removeItem(API_KEY_STORAGE);
   snippetList.replaceChildren();
   renderAuthState();
@@ -118,12 +150,19 @@ document.querySelector("#copy-key").addEventListener("click", async () => {
 
 document.querySelector("#snippet-form").addEventListener("submit", async (event) => {
   event.preventDefault(); clearMessages();
-  const form = new FormData(event.target);
+  if (save.disabled) return;
+  const form = new FormData(editor);
+  const path = editingId === null ? "/snippets" : "/snippets/" + editingId;
+  const method = editingId === null ? "POST" : "PUT";
+  for (const field of editor.elements) field.disabled = true;
   try {
-    await apiRequest("/snippets", { method: "POST", body: JSON.stringify(Object.fromEntries(form)) });
-    event.target.reset();
+    await apiRequest(path, { method, body: JSON.stringify(Object.fromEntries(form)) });
+    resetEditor();
     await loadSnippets();
   } catch (error) { showMessage(errorMessage, error.message); }
+  finally {
+    for (const field of editor.elements) field.disabled = false;
+  }
 });
 
 document.querySelector("#refresh").addEventListener("click", loadSnippets);
