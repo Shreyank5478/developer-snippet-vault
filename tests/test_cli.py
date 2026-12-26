@@ -72,3 +72,11 @@ def test_rm_reports_deleted_snippet(monkeypatch, tmp_path):
 
     assert result.exit_code == 0
     assert "Deleted snippet 3: Old" in result.output
+
+def test_update_preserves_piped_code():
+    with patch.object(cli, "_request", return_value={"data": {"title": "New"}}) as request:
+        result = CliRunner().invoke(cli.cli, ["update", "7", "New", "-c", "py"], input="  x\n")
+    assert result.exit_code == 0
+    request.assert_called_once_with(
+        "PUT", "/snippets/7", json={"title": "New", "category": "py", "code": "  x\n"}
+    )

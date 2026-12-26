@@ -10,7 +10,7 @@ The hosted app can take a minute to wake up. Try it with a sample command like `
 
 ![Developer Snippet Vault web interface](https://raw.githubusercontent.com/Shreyank5478/portfolio/main/public/previews/snippetvault.webp)
 
-## What the 22 API and CLI tests cover
+## What the API and CLI tests cover
 
 One example uses two accounts in an [automated test](tests/test_app.py#L137-L155). The first saves a snippet. The second sees an empty list and gets a 404 when trying to delete the first user’s snippet. The [API tests](tests/test_app.py) also cover key rotation, persistence and whitespace in code. The [CLI tests](tests/test_cli.py) cover configuration, piped input, filtering and deletion.
 
@@ -137,6 +137,22 @@ curl -X POST http://127.0.0.1:5000/snippets \
 ```bash
 curl http://127.0.0.1:5000/snippets \
   -H "Authorization: Bearer <api-key>"
+```
+
+### Replace a snippet
+
+In the browser, choose **Edit**, change the fields and select **Save changes**.
+**Cancel edit** discards the draft. In the CLI, use the ID returned by `snip list`:
+
+```bash
+printf 'git status -sb' | snip update 7 "Short status" -c git
+```
+
+The API requires all three fields. A successful replacement keeps the same ID.
+Invalid input returns 400, missing credentials return 401, and missing or unowned IDs return 404.
+
+```bash
+curl -X PUT http://127.0.0.1:5000/snippets/7 -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" -d '{"title":"Short status","code":"git status -sb","category":"git"}'
 ```
 
 ### Delete a snippet
