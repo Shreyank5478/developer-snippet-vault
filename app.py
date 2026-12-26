@@ -320,6 +320,14 @@ def create_app(testing: bool = False) -> Flask:
 			)
 		return api_response({"deleted": snippet}, "Snippet deleted.")
 
+	@app.get("/robots.txt")
+	def robots_txt():
+		return send_from_directory(app.static_folder, "robots.txt", mimetype="text/plain")
+
+	@app.get("/sitemap.xml")
+	def sitemap_xml():
+		return send_from_directory(app.static_folder, "sitemap.xml", mimetype="application/xml")
+
 	@app.errorhandler(404)
 	def handle_not_found(_):
 		return api_error("Route not found.", 404)

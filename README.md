@@ -4,7 +4,7 @@
 
 Save a command in your browser and retrieve it later from the terminal. Both clients use the same Flask REST API. Each account has its own snippets and a rotatable API key.
 
-[Open the web app](https://developer-snippet-vault.onrender.com/app) · [Check the API](https://developer-snippet-vault.onrender.com/) · [Read the tests](tests/)
+[Project walkthrough](https://shreyank-parmar.vercel.app/projects/developer-snippet-vault) · [Open the web app](https://developer-snippet-vault.onrender.com/app) · [Check the API](https://developer-snippet-vault.onrender.com/) · [Read the tests](tests/)
 
 The hosted app can take a minute to wake up. Try it with a sample command like `git status`. Save the API key when it appears and keep it private.
 
