@@ -151,7 +151,13 @@ def test_users_cannot_access_each_others_snippets(client, monkeypatch, tmp_path)
 
     assert response.status_code == 200
     assert response.get_json()["data"]["count"] == 0
-    assert delete_response.status_code == 404\n\n    # A failed delete must leave the original owner’s data intact.\n    owner_response = client.get("/snippets")\n    assert owner_response.status_code == 200\n    saved = owner_response.get_json()["data"]["snippets"]\n    assert any(item["id"] == snippet_id and item["code"] == payload["code"] for item in saved)
+    assert delete_response.status_code == 404
+
+    # A failed delete must leave the original owner’s data intact.
+    owner_response = client.get("/snippets")
+    assert owner_response.status_code == 200
+    saved = owner_response.get_json()["data"]["snippets"]
+    assert any(item["id"] == snippet_id and item["code"] == payload["code"] for item in saved)
 
 
 def test_rotating_api_key_invalidates_the_old_key(client):
