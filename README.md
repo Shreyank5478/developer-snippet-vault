@@ -10,13 +10,15 @@ The hosted app can take a minute to wake up. Try it with a sample command like `
 
 ![Developer Snippet Vault web interface](https://raw.githubusercontent.com/Shreyank5478/portfolio/main/public/previews/snippetvault.webp)
 
-## What the API and CLI tests cover
+## What the 25 automated tests cover
 
-One example uses two accounts in an [automated test](tests/test_app.py#L137-L155). The first saves a snippet. The second sees an empty list and gets a 404 when trying to delete the first user’s snippet. The [API tests](tests/test_app.py) also cover key rotation, persistence and whitespace in code. The [CLI tests](tests/test_cli.py) cover configuration, piped input, filtering and deletion.
+- [Account isolation](tests/test_app.py#L137-L160) — a second account sees an empty list and receives a 404 when it tries to delete the first account’s snippet. The test checks that the owner's code is still there.
+- [Editing](tests/test_app.py#L250-L275) — repeating a PUT preserves the ID and indentation. Invalid or unauthorized changes leave the original record intact.
+- [Command line](tests/test_cli.py) — the tests cover configuration, piped input, filtering, editing and deletion.
 
 ## Features
 
-- REST API for creating, listing, and deleting snippets
+- REST API for creating, listing, editing and deleting snippets
 - API-key authentication with per-user ownership
 - PostgreSQL support for deployed environments
 - SQLite fallback for local development
@@ -42,7 +44,17 @@ commands for every operation.
 
 ## Running locally
 
-Create an environment and install the dependencies:
+Use Python 3.10 or newer. Run these commands from the repository root.
+
+**Windows PowerShell**
+
+```powershell
+py -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**macOS or Linux**
 
 ```bash
 python -m venv venv
@@ -73,7 +85,7 @@ The UI supports:
 
 - Creating an account
 - Signing in and signing out
-- Adding snippets
+- Adding and editing snippets
 - Viewing your snippets
 - Copying code
 - Deleting snippets
@@ -100,6 +112,8 @@ snip add "Hello World" -c python
 echo "print('hello')" | snip add "Hello World" -c python
 snip list
 snip list -c python
+# Replace 1 with an ID from snip list
+echo "print('updated')" | snip update 1 "Updated example" -c python
 snip rm 1
 ```
 
@@ -157,8 +171,10 @@ curl -X PUT http://127.0.0.1:5000/snippets/7 -H "Authorization: Bearer $API_KEY"
 
 ### Delete a snippet
 
+Replace 7 with the ID of a snippet you want to delete.
+
 ```bash
-curl -X DELETE http://127.0.0.1:5000/snippets/<id> \
+curl -X DELETE http://127.0.0.1:5000/snippets/7 \
   -H "Authorization: Bearer <api-key>"
 ```
 
@@ -244,8 +260,8 @@ more details.
 Install development dependencies and run the full suite:
 
 ```bash
-pip install -r requirements-dev.txt
-pytest
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest tests -q
 ```
 
 The smoke test expects a running server:
